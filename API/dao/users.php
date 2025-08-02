@@ -1,0 +1,47 @@
+<?php
+
+require_once "../../config/database.php";
+
+
+class users extends db {
+
+    public function selectAllAdmins() {
+        $sql = "SELECT * FROM admin_users WHERE active = '1'";
+        $statement = $this->connect()->prepare($sql);
+		$statement->execute();
+
+		while($result = $statement->fetchAll(PDO::FETCH_ASSOC)){
+			return $result;
+		}
+    }
+
+    public function insertAdmin($firstname, $lastname, $email, $password, $role, $picture) {
+        $sql = "INSERT INTO admin_users (firstname,lastname, email, password, role, picture) VALUES (?, ?, ?, ?, ?, ?)";
+        $stmt = $this->connect()->prepare($sql);
+        $stmt->execute([$firstname,$lastname, $email, $password, $role, $picture]);
+    }
+
+    public function login($email, $password) {
+        $sql = "SELECT * FROM admin_users WHERE email = ? AND password = ? AND active = '1'";
+        $stmt = $this->connect()->prepare($sql);
+        $stmt->execute([$email, $password]);
+        return $stmt->fetch();
+    }
+
+    public function deleteAdmin($id) {
+        $sql = "UPDATE admin_users SET status = '0' WHERE id = ?";
+        $stmt = $this->connect()->prepare($sql);
+        $stmt->execute([$id]);
+    }
+
+    public function updateAdmin($id, $email, $password, $role) {
+        $sql = "UPDATE admin_users SET email = ?, password = ?, role = ? WHERE id = ?";
+        $stmt = $this->connect()->prepare($sql);
+        $stmt->execute([$email, $password, $role, $id]);
+    }
+
+}
+
+
+
+?>
