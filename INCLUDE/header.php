@@ -1,8 +1,11 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 
 if (!isset($_SESSION['admin_user'])) {
-    header("Location: login.php");
+    header("Location: ../../");
     exit();
   }
 
@@ -15,6 +18,7 @@ if (!isset($_SESSION['admin_user'])) {
 
 
 $userData = $_SESSION['admin_user'];
+$userId = $userData['id'];
 $name = htmlspecialchars($userData['firstname'] . ' ' . $userData['lastname'], ENT_QUOTES, 'UTF-8');
 $role = $userData['role'];
 
@@ -52,6 +56,7 @@ $role = $userData['role'];
             <a href="manage-products.php">Manage Products</a>
             <a href="manage-orders.php">Manage Orders</a>
             <a href="manage-users.php">Manage Users</a>
+            <a href="manage-session.php">Manage Session</a>
             <a href="manage-categories.php">Manage Categories</a>
             <a href="reports.php">Reports</a>
             <a href="settings.php">Settings</a>

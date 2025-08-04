@@ -134,20 +134,20 @@ error_reporting(E_ALL);
                       $num++;
                 ?>
                     <tr>
-                        <td>
-                            <img src="../../uploads/<?php echo htmlspecialchars($user['picture']); ?>" alt="User Pic" width="50" height="50" style="border-radius: 50%;">
-                        </td>
                         <td><?php echo htmlspecialchars($num); ?></td>
+                        <td>
+                            <img src="../../ASSETS/IMAGES/UPLOADS/<?php echo htmlspecialchars($user['picture']); ?>" alt="User Pic" width="25" height="25" style="border-radius: 50%;">
+                        </td>
                         <td><?php echo htmlspecialchars($user['firstname'] . ' ' . $user['lastname']); ?></td>
                         <td><?php echo htmlspecialchars($user['email']); ?></td>
                         <td><?php echo htmlspecialchars($user['role']); ?></td>
                         <td>
                           <?php if ($user['active'] == 1): ?>
-                            <span style="background-color: #d4edda; color: #155724; padding: 4px 8px; border-radius: 4px; display: inline-block;">
+                            <span style="background-color: #d4edda; color: #155724; padding: 2px 4px; border-radius: 4px; display: inline-block;">
                               Active
                             </span>
                           <?php else: ?>
-                            <span style="background-color: #f8d7da; color: #721c24; padding: 4px 8px; border-radius: 4px; display: inline-block;">
+                            <span style="background-color: #f8d7da; color: #721c24; padding: 2px 4px; border-radius: 4px; display: inline-block;">
                               Inactive
                             </span>
                           <?php endif; ?>
@@ -167,7 +167,7 @@ error_reporting(E_ALL);
                               </button>
                           </a>
 
-                          <a href="delete-user.php?id=<?php echo $user['id']; ?>" onclick="return confirm('Are you sure you want to delete this user?');">
+                          <a href="../../API/controller/userController.php?action=delete&id=<?php echo $user['id']; ?>" onclick="return confirm('Are you sure you want to delete this user?');">
                               <button style="
                                   background-color: #dc3545;
                                   color: white;

@@ -1,8 +1,10 @@
 <?php
 session_start();
 require_once "../dao/users.php";
+require_once "../dao/Session.php";
 
 $users = new users();
+$current_session = new Session();
 // Get the action
 $action = $_GET['action'] ?? '';
 
@@ -19,6 +21,11 @@ switch ($action) {
 
             if ($admin) {
                 $_SESSION['admin_user'] = $admin;
+                if(!$current_session){
+                    $_SESSION['current_session'] = null;
+                }else{
+                    $_SESSION['current_session'] = $current_session['s_ref'];
+                }
                 $_SESSION['success_msg'] = "Welcome, {$admin['email']}!";
                 header("Location: ../../USERS/DASHBOARD/");
             } else {
@@ -32,128 +39,97 @@ switch ($action) {
         exit;
 
         case 'insert':
-            if (isset($_POST['register'])) {
-                // Debug output
-                error_reporting(E_ALL);
-                ini_set('display_errors', 1);
-                
-                echo "<pre>PHP Upload Settings:\n";
-                echo "upload_max_filesize: " . ini_get('upload_max_filesize') . "\n";
-                echo "post_max_size: " . ini_get('post_max_size') . "\n";
-                echo "upload_tmp_dir: " . ini_get('upload_tmp_dir') . "\n";
-                echo "File Info:\n";
-                print_r($_FILES['picture']);
-                echo "</pre>";
-        
-                // Basic input processing
+            if(isset($_POST['register']) && !empty($_POST['firstname']) && !empty($_POST['lastname']) && !empty($_POST['password']))
+            {
                 $firstname = trim($_POST['firstname']);
                 $lastname = trim($_POST['lastname']);
                 $email = trim($_POST['email']);
-                $role = $_POST['role'];
-                $password = md5($_POST['password']);
-                $picture = null;
-        
-                // File upload handling
-                if (isset($_FILES['picture']) && $_FILES['picture']['error'] === UPLOAD_ERR_OK) {
-                    // Configuration
-                    $uploadDir = '/Applications/XAMPP/xamppfiles/htdocs/supermarket/ASSETS/IMAGES/uploads/';
-                    $maxFileSize = 2 * 1024 * 1024; // 2MB
-                    $allowedExts = ['jpg', 'jpeg', 'png', 'gif'];
-                    
-                    // Get file info
-                    $fileName = basename($_FILES['picture']['name']);
-                    $fileTmpPath = $_FILES['picture']['tmp_name'];
-                    $fileSize = $_FILES['picture']['size'];
-                    $fileExt = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-        
-                    // Verify directory
-                    if (!file_exists($uploadDir)) {
-                        if (!mkdir($uploadDir, 0755, true)) {
-                            die("Failed to create upload directory at: $uploadDir");
-                        }
-                    }
-        
-                    // Check permissions
-                    if (!is_writable($uploadDir)) {
-                        die("Upload directory is not writable: $uploadDir");
-                    }
-        
-                    // Validate file
-                    if ($fileSize > $maxFileSize) {
-                        die("File too large. Maximum size: 2MB");
-                    }
-        
-                    if (!in_array($fileExt, $allowedExts)) {
-                        die("Invalid file type. Allowed: " . implode(', ', $allowedExts));
-                    }
-        
-                    // Generate unique filename
-                    $uniqueName = uniqid('user_', true) . '.' . $fileExt;
-                    $uploadPath = $uploadDir . $uniqueName;
-        
-                    // Debug before move
-                    echo "Attempting to move from $fileTmpPath to $uploadPath\n";
-                    echo "Tmp file exists: " . (file_exists($fileTmpPath) ? 'Yes' : 'No') . "\n";
-                    echo "Tmp file readable: " . (is_readable($fileTmpPath) ? 'Yes' : 'No') . "\n";
-                    echo "Destination writable: " . (is_writable($uploadDir) ? 'Yes' : 'No') . "\n";
-        
-                    // Move the file
-                    if (move_uploaded_file($fileTmpPath, $uploadPath)) {
-                        $picture = $uniqueName;
-                        echo "File moved successfully to: $uploadPath\n";
-                    } else {
-                        $error = error_get_last();
-                        die("Move failed. Error: " . print_r($error, true));
-                    }
+                $role = trim($_POST['role']);
+                $password = md5(trim($_POST['password']));
+                $picture = $_FILES['picture']['name'];
+                $p_imageUpload = $_FILES['picture']['tmp_name'];
+                $dir = "../../ASSETS/IMAGES/UPLOADS/";
+                $target_file = $dir.basename($picture);
+                move_uploaded_file($p_imageUpload,$target_file);
+                $count = $users->checkIfUSerExist($email);
+                if($count == 0){
+                    $_SESSION['success_msg'] = "USER CREATED SUCCESSFULLY";
+                    $users->insertAdmin($firstname,$lastname,$email,$password,$role,$picture);
+                    header("location:../../USERS/DASHBOARD/manage-users.php");
+                }else{
+                    $_SESSION['fail_msg'] = "ERROR USER ALREADY EXISTS";
+                    header("location:../../USERS/DASHBOARD/manage-users.php");
                 }
-        
-                // Database insertion
-                try {
-                    if ($users->insertAdmin($firstname, $lastname, $email, $password, $role, $picture)) {
-                        $_SESSION['success_msg'] = "Admin user created successfully!";
-                    } else {
-                        $_SESSION['fail_msg'] = "Failed to create user.";
-                    }
-                } catch (Exception $e) {
-                    // Clean up file if database insert failed
-                    if ($picture && file_exists($uploadDir . $picture)) {
-                        unlink($uploadDir . $picture);
-                    }
-                    $_SESSION['fail_msg'] = "Database error: " . $e->getMessage();
-                }
-        
-                header("Location: ../../USERS/DASHBOARD/manage-users.php");
-                exit;
+
+            }else{
+                $_SESSION['fail_msg'] = "FILL OUT ALL TEXT FIELD";
+                header("location:../../USERS/DASHBOARD/manage-users.php");
             }
+            
             break;
 
     case 'update':
-        if (isset($_POST['submit'])) {
-            $id = $_POST['id'];
+        if (isset($_POST['update'])) {
+            $id = $_GET['id'];
             $email = trim($_POST['email']);
             $password = md5($_POST['password']); 
             $role = $_POST['role'];
+            $picture = $_FILES['picture']['name'];
+            $p_imageUpload = $_FILES['picture']['tmp_name'];
+            $dir = "../../ASSETS/IMAGES/UPLOADS/";
+            $target_file = $dir.basename($picture);
+            move_uploaded_file($p_imageUpload,$target_file);
 
-            $users->updateAdmin($id, $email, $password, $role);
-            $_SESSION['success_msg'] = "Admin user updated successfully!";
-            header("Location: ../VIEWS/ADMINS/");
+            $users->updateAdmin($id, $email, $password, $role,$picture);
+            $_SESSION['success_msg'] = "User updated successfully!";
+            header("location:../../USERS/DASHBOARD/manage-users.php");
+
             exit;
+        }else{
+            $_SESSION['fail_msg'] = "Failed to updated";
+            header("location:../../USERS/DASHBOARD/manage-users.php");
         }
         break;
+    case 'update-settings':
+        if(isset($_POST['update-settings'])){
+            $password = $_POST['password'];
+            $confirm_password = $_POST['confirm_password'];
+            if($password === $confirm_password){
+            $id = $_GET['id'];
+            $email = trim($_POST['email']);
+            $password = md5($_POST['password']); 
+            $picture = $_FILES['picture']['name'];
+            $p_imageUpload = $_FILES['picture']['tmp_name'];
+            $dir = "../../ASSETS/IMAGES/UPLOADS/";
+            $target_file = $dir.basename($picture);
+            move_uploaded_file($p_imageUpload,$target_file);
 
+            $users->updateSettings($id, $email, $password, $picture);
+            $_SESSION['success_msg'] = "User updated successfully!";
+            header("location:../../USERS/DASHBOARD/settings.php");
+            }else{
+                $_SESSION['fail_msg'] = "Failed to updated";
+            header("location:../../USERS/DASHBOARD/settings.php");
+            }
+        } else {
+            $_SESSION['fail_msg'] = "Not Allowed";
+            header("location:../../USERS/DASHBOARD/settings.php");
+        }   
+        break;
     case 'delete':
         if (isset($_GET['id'])) {
             $id = $_GET['id'];
             $users->deleteAdmin($id);
-            $_SESSION['success_msg'] = "Admin user deleted successfully!";
-            header("Location: ../VIEWS/ADMINS/");
+            $_SESSION['success_msg'] = "User deleted successfully!";
+            header("location:../../USERS/DASHBOARD/manage-users.php");
+
             exit;
         }
         break;
 
     case 'logout':
         session_destroy();
-        header("Location: ../index.php");
+        header("Location: ../../index.php");
         exit;
 
     default:

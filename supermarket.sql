@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Jul 28, 2025 at 12:33 AM
+-- Generation Time: Aug 02, 2025 at 09:17 PM
 -- Server version: 10.4.28-MariaDB
 -- PHP Version: 8.2.4
 
@@ -34,8 +34,16 @@ CREATE TABLE `admin_users` (
   `email` varchar(50) DEFAULT NULL,
   `password` varchar(255) DEFAULT NULL,
   `role` enum('ADMIN','CASHIER') DEFAULT NULL,
+  `picture` varchar(255) DEFAULT NULL,
   `active` enum('1','0') DEFAULT '1'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `admin_users`
+--
+
+INSERT INTO `admin_users` (`id`, `firstname`, `lastname`, `email`, `password`, `role`, `picture`, `active`) VALUES
+(1, 'Donatha', 'Donatha_Test', 'donatha@email.com', 'e10adc3949ba59abbe56e057f20f883e', 'ADMIN', NULL, '1');
 
 -- --------------------------------------------------------
 
@@ -61,7 +69,9 @@ CREATE TABLE `orders` (
   `phone` varchar(20) DEFAULT NULL,
   `product_id` int(11) DEFAULT NULL,
   `quantity` int(11) DEFAULT NULL,
-  `created_at` datetime DEFAULT current_timestamp()
+  `created_at` datetime DEFAULT current_timestamp(),
+  `session_id` int(11) DEFAULT NULL,
+  `user_id` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -77,7 +87,9 @@ CREATE TABLE `payments` (
   `payment_method` enum('CASH','CREDIT_CARD','MOBILE_MONEY','DEBIT_CARD','OTHER') NOT NULL,
   `payment_date` datetime DEFAULT current_timestamp(),
   `status` enum('PENDING','COMPLETED','FAILED') DEFAULT 'PENDING',
-  `transaction_ref` varchar(255) DEFAULT NULL
+  `transaction_ref` varchar(255) DEFAULT NULL,
+  `session_id` int(11) DEFAULT NULL,
+  `user_id` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -94,6 +106,22 @@ CREATE TABLE `products` (
   `price` decimal(10,2) DEFAULT NULL,
   `stock` int(11) DEFAULT NULL,
   `category_id` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `session_table`
+--
+
+CREATE TABLE `session_table` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `s_ref` varchar(100) NOT NULL,
+  `session_date` timestamp NOT NULL DEFAULT current_timestamp(),
+  `start_time` time DEFAULT curtime(),
+  `terminal_time` time DEFAULT NULL,
+  `status` enum('1','0') DEFAULT '1'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -118,14 +146,18 @@ ALTER TABLE `categories`
 ALTER TABLE `orders`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `order_ref` (`order_ref`),
-  ADD KEY `product_id` (`product_id`);
+  ADD KEY `product_id` (`product_id`),
+  ADD KEY `fk_order_session` (`session_id`),
+  ADD KEY `fk_order_user` (`user_id`);
 
 --
 -- Indexes for table `payments`
 --
 ALTER TABLE `payments`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `order_id` (`order_id`);
+  ADD KEY `order_id` (`order_id`),
+  ADD KEY `fk_payment_session` (`session_id`),
+  ADD KEY `fk_payment_user` (`user_id`);
 
 --
 -- Indexes for table `products`
@@ -135,6 +167,13 @@ ALTER TABLE `products`
   ADD KEY `category_id` (`category_id`);
 
 --
+-- Indexes for table `session_table`
+--
+ALTER TABLE `session_table`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `user_id` (`user_id`);
+
+--
 -- AUTO_INCREMENT for dumped tables
 --
 
@@ -142,7 +181,7 @@ ALTER TABLE `products`
 -- AUTO_INCREMENT for table `admin_users`
 --
 ALTER TABLE `admin_users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `categories`
@@ -169,6 +208,12 @@ ALTER TABLE `products`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `session_table`
+--
+ALTER TABLE `session_table`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- Constraints for dumped tables
 --
 
@@ -176,12 +221,16 @@ ALTER TABLE `products`
 -- Constraints for table `orders`
 --
 ALTER TABLE `orders`
+  ADD CONSTRAINT `fk_order_session` FOREIGN KEY (`session_id`) REFERENCES `session_table` (`id`),
+  ADD CONSTRAINT `fk_order_user` FOREIGN KEY (`user_id`) REFERENCES `admin_users` (`id`),
   ADD CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`);
 
 --
 -- Constraints for table `payments`
 --
 ALTER TABLE `payments`
+  ADD CONSTRAINT `fk_payment_session` FOREIGN KEY (`session_id`) REFERENCES `session_table` (`id`),
+  ADD CONSTRAINT `fk_payment_user` FOREIGN KEY (`user_id`) REFERENCES `admin_users` (`id`),
   ADD CONSTRAINT `payments_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`);
 
 --
@@ -189,6 +238,12 @@ ALTER TABLE `payments`
 --
 ALTER TABLE `products`
   ADD CONSTRAINT `products_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`);
+
+--
+-- Constraints for table `session_table`
+--
+ALTER TABLE `session_table`
+  ADD CONSTRAINT `session_table_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `admin_users` (`id`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

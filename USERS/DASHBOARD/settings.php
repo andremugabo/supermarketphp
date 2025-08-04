@@ -1,18 +1,13 @@
 <?php
-session_start();
-
-if (!isset($_SESSION['admin_user'])) {
-    header("Location: ../../index.php");
-    exit();
-}
+include_once('../../INCLUDE/header.php');
 
 $userData = $_SESSION['admin_user'];
+$id = $userData['id'];
 $fullName = htmlspecialchars($userData['firstname'] . ' ' . $userData['lastname'], ENT_QUOTES, 'UTF-8');
 $email = htmlspecialchars($userData['email'], ENT_QUOTES, 'UTF-8');
 $role = htmlspecialchars($userData['role'], ENT_QUOTES, 'UTF-8');
 $picture = !empty($userData['picture']) ? $userData['picture'] : 'avatar-placeholder.png';
 
-include_once('../../INCLUDE/header.php');
 ?>
 
 <main class="main">
@@ -36,7 +31,7 @@ include_once('../../INCLUDE/header.php');
   <section class="profile-wrapper">
     <div class="profile-card">
       <div class="profile-avatar">
-        <img src="../../ASSETS/images/<?php echo htmlspecialchars($picture); ?>" alt="Profile Picture" style="border-radius: 50%; width: 120px; height: 120px;">
+        <img src="../../ASSETS/IMAGES/UPLOADS/<?php echo htmlspecialchars($picture); ?>" alt="Profile Picture" style="border-radius: 50%; width: 120px; height: 120px;">
       </div>
       <div class="profile-details">
         <h2><?php echo $fullName; ?></h2>
@@ -45,7 +40,7 @@ include_once('../../INCLUDE/header.php');
       </div>
     </div>
 
-    <form class="profile-form" method="post" action="update-profile.php" enctype="multipart/form-data">
+    <form class="profile-form" method="post" action="../../API/controller/userController.php?action=update-settings&id=<?=$id?>" enctype="multipart/form-data">
       <h3>Update Profile</h3>
 
       <label>Full Name:
@@ -68,7 +63,7 @@ include_once('../../INCLUDE/header.php');
         <input type="password" name="confirm_password" placeholder="Confirm new password" />
       </label>
 
-      <button type="submit">Save Changes</button>
+      <button type="submit" name="update-settings">Save Changes</button>
     </form>
   </section>
 </main>

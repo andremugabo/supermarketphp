@@ -1,14 +1,4 @@
 <?php   
-session_start();
-
-if (!isset($_SESSION['admin_user'])) {
-    header("Location: ../login.php");
-    exit();
-}
-
-$userData = $_SESSION['admin_user'];
-$name = htmlspecialchars($userData['firstname'] . ' ' . $userData['lastname'], ENT_QUOTES, 'UTF-8');
-
 include_once('../../INCLUDE/header.php');
 ?>
 
