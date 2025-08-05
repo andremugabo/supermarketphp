@@ -51,6 +51,13 @@ class Session extends db {
     }
 
 
+    public function selectSession($s_ref) {
+        $sql = "SELECT * FROM session_table WHERE  s_ref = ?";
+        $stmt = $this->connect()->prepare($sql);
+        $stmt->execute(array($s_ref));
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
 
     public function getSessionCount()
             {

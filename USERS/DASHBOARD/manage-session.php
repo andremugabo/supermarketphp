@@ -150,7 +150,7 @@ $name = $_SESSION['admin_user']['firstname'] ?? 'Admin';
     </header>
 
     <div style="text-align: right; padding: 10px;">
-        <button class="add-btn" onclick="openModal()">➕ Add New Session</button>
+        <button class="add-btn" onclick="openModal()" style="background-color: #007bff; color: white; border: none; padding: 10px 20px; font-weight: bold; border-radius: 6px; cursor: pointer;">➕ Add New Session</button>
     </div>
 
     <div class="msg" style="padding: 5px;">
@@ -164,7 +164,6 @@ $name = $_SESSION['admin_user']['firstname'] ?? 'Admin';
         }
         ?>
     </div>
-        <?php print_r($_SESSION['current_session']);?> 
     <section class="table-wrapper">
         <table>
             <thead>

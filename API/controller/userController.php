@@ -17,6 +17,7 @@ switch ($action) {
             $password = md5($_POST['password']); 
 
             $admin = $users->login($email, $password);
+            $active = $current_session -> ActiveSession();
             // var_dump($admin);
 
             if ($admin) {
@@ -24,7 +25,7 @@ switch ($action) {
                 if(!$current_session){
                     $_SESSION['current_session'] = null;
                 }else{
-                    $_SESSION['current_session'] = $current_session['s_ref'];
+                    $_SESSION['current_session'] = $active['s_ref'];
                 }
                 $_SESSION['success_msg'] = "Welcome, {$admin['email']}!";
                 header("Location: ../../USERS/DASHBOARD/");

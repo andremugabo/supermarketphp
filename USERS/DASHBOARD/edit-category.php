@@ -11,10 +11,10 @@ require_once('../../API/dao/categories.php');
 // Get category ID from URL
 $categoryId = $_GET['id'] ?? null;
 
-if (!$categoryId) {
-    header("Location: manage-categories.php");
-    exit();
-}
+// if (!$categoryId) {
+//     header("Location: manage-categories.php");
+//     exit();
+// }
 
 // Load category from database
 $catDao = new Category();

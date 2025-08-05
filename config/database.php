@@ -8,7 +8,7 @@ class db {
 
     public function connect() {
         try {
-            $dsn = "mysql:host=" . $this->host . ";dbname=" . $this->dbname; // Fixed: 'msql' -> 'mysql'
+            $dsn = "mysql:host=" . $this->host . ";dbname=" . $this->dbname; 
             $pdo = new PDO($dsn, $this->user, $this->pswd);
             $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
             // echo "Connection successful.<br>";

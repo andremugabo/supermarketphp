@@ -64,7 +64,7 @@
       </div>
     </div>
 
-    <p class="signup-footer">Don't have an account? <a href="./signup.php">Sign up here</a></p>
+    <!-- <p class="signup-footer">Don't have an account? <a href="./signup.php">Sign up here</a></p> -->
   </div>
   <!-- <script src="./ASSETS/JS/form-validation.js"></script> -->
 </body>
