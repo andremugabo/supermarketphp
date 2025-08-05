@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 05, 2025 at 08:16 AM
+-- Generation Time: Aug 05, 2025 at 09:58 AM
 -- Server version: 10.4.24-MariaDB
 -- PHP Version: 8.1.6
 
@@ -44,7 +44,7 @@ CREATE TABLE `admin_users` (
 
 INSERT INTO `admin_users` (`id`, `firstname`, `lastname`, `email`, `password`, `role`, `picture`, `active`) VALUES
 (1, 'Donatha', 'Donatha_Test', 'donatha@email.com', 'e10adc3949ba59abbe56e057f20f883e', 'ADMIN', 'COCO.png', '1'),
-(4, 'Michel', 'Dam', 'michel@email.com', 'e10adc3949ba59abbe56e057f20f883e', 'CASHIER', 'Screenshot 2025-01-28 003557.png', '0');
+(2, 'Michel', 'Dam', 'michel@email.com', 'e10adc3949ba59abbe56e057f20f883e', 'CASHIER', 'Screenshot 2025-01-28 003557.png', '1');
 
 -- --------------------------------------------------------
 
@@ -63,8 +63,8 @@ CREATE TABLE `categories` (
 --
 
 INSERT INTO `categories` (`id`, `name`, `description`) VALUES
-(2, 'Shoes', 'Nike, Adidas, Puma'),
-(3, 'Electronic', 'Mobile, Laptop, Desktop');
+(1, 'Shoes', 'Nike, Adidas, Puma, Ascis'),
+(2, 'Electronic', 'Mobile, Laptop, Desktop');
 
 -- --------------------------------------------------------
 
@@ -87,7 +87,7 @@ CREATE TABLE `orders` (
 --
 
 INSERT INTO `orders` (`id`, `order_ref`, `customer_name`, `phone`, `created_at`, `session_id`, `user_id`) VALUES
-(5, 'O-001', 'Mugabo', '+250783165626', '2025-08-05 07:24:06', 9, 1);
+(1, 'O-001', 'Mugabo', '+250783165626', '2025-08-05 09:39:54', 1, 1);
 
 -- --------------------------------------------------------
 
@@ -144,12 +144,13 @@ CREATE TABLE `products` (
 --
 
 INSERT INTO `products` (`id`, `name`, `image`, `description`, `price`, `stock`, `category_id`, `active`) VALUES
-(1, 'Adidas', '7bb3.jpg', 'Running Shoes', '15000.00', 1000, 2, '1'),
-(2, 'Nike', 'Buying New Adidas Bounce Titan 9466  575_LRG.jpg', 'Nike running shoes', '19000.00', 150, 2, '1'),
-(3, 'Adidas', 'images_015.jpg', 'Adidas snikers', '25000.00', 500, 2, '1'),
-(4, 'Nokia 6310', 'images.jpg', 'Mobile Phone', '100000.00', 19, 3, '1'),
-(5, 'S3 Samsung ', 'images (5).jpg', 'Samsung phone', '250000.00', 500, 3, '1'),
-(6, 'Iphone 12', '360_F_533745615_lJuz99WFvzvwWgwc8MBRmbrdVGt84LAi.jpg', 'Iphone mobile ', '50000.00', 99, 3, '1');
+(1, 'Adidas', '7bb3.jpg', 'Running Shoes', '15000.00', 1000, 1, '1'),
+(2, 'Nike', 'Buying New Adidas Bounce Titan 9466  575_LRG.jpg', 'Nike running shoes', '19000.00', 150, 1, '1'),
+(3, 'Adidas', 'images_015.jpg', 'Adidas snikers', '25000.00', 500, 1, '1'),
+(4, 'Nokia 6310', 'images.jpg', 'Mobile Phone', '100000.00', 19, 2, '1'),
+(5, 'S3 Samsung ', 'images (5).jpg', 'Samsung phone', '250000.00', 500, 2, '1'),
+(6, 'Iphone 12', '360_F_533745615_lJuz99WFvzvwWgwc8MBRmbrdVGt84LAi.jpg', 'Iphone mobile ', '50000.00', 99, 2, '1'),
+(7, 'Iphone 16', 'images (3).jpg', 'Mobile phone', '1000000.00', 49, 2, '1');
 
 -- --------------------------------------------------------
 
@@ -172,11 +173,7 @@ CREATE TABLE `session_table` (
 --
 
 INSERT INTO `session_table` (`id`, `user_id`, `s_ref`, `session_date`, `start_time`, `terminal_time`, `status`) VALUES
-(5, 1, 'SESSION-Mon/04-Aug-2025-001', '2025-08-04 15:12:02', '17:12:02', '17:14:38', '0'),
-(6, 1, 'SESSION-Mon/04-Aug-2025-002', '2025-08-04 15:22:14', '17:22:14', '17:57:47', '0'),
-(7, 1, 'SESSION-Mon/04-Aug-2025-003', '2025-08-04 18:06:49', '20:06:49', '06:15:03', '0'),
-(8, 1, 'SESSION-Tue/05-Aug-2025-004', '2025-08-05 04:15:22', '06:15:22', '06:20:14', '0'),
-(9, 1, 'SESSION-Tue/05-Aug-2025-005', '2025-08-05 04:23:34', '06:23:34', NULL, '1');
+(1, 1, 'SESSION-Tue/05-Aug-2025-001', '2025-08-05 07:39:13', '09:39:13', '09:54:01', '0');
 
 --
 -- Indexes for dumped tables
@@ -244,19 +241,19 @@ ALTER TABLE `session_table`
 -- AUTO_INCREMENT for table `admin_users`
 --
 ALTER TABLE `admin_users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `categories`
 --
 ALTER TABLE `categories`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `order_items`
@@ -274,51 +271,13 @@ ALTER TABLE `payments`
 -- AUTO_INCREMENT for table `products`
 --
 ALTER TABLE `products`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `session_table`
 --
 ALTER TABLE `session_table`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
-
---
--- Constraints for dumped tables
---
-
---
--- Constraints for table `orders`
---
-ALTER TABLE `orders`
-  ADD CONSTRAINT `fk_order_session` FOREIGN KEY (`session_id`) REFERENCES `session_table` (`id`),
-  ADD CONSTRAINT `fk_order_user` FOREIGN KEY (`user_id`) REFERENCES `admin_users` (`id`),
-
---
--- Constraints for table `order_items`
---
-ALTER TABLE `order_items`
-  ADD CONSTRAINT `order_items_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `order_items_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `payments`
---
-ALTER TABLE `payments`
-  ADD CONSTRAINT `fk_payment_session` FOREIGN KEY (`session_id`) REFERENCES `session_table` (`id`),
-  ADD CONSTRAINT `fk_payment_user` FOREIGN KEY (`user_id`) REFERENCES `admin_users` (`id`),
-  ADD CONSTRAINT `payments_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`);
-
---
--- Constraints for table `products`
---
-ALTER TABLE `products`
-  ADD CONSTRAINT `products_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`);
-
---
--- Constraints for table `session_table`
---
-ALTER TABLE `session_table`
-  ADD CONSTRAINT `session_table_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `admin_users` (`id`);
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
